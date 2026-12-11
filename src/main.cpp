@@ -238,11 +238,11 @@ void usercontrol(void) {
     // When up/down button is pressed raise/lower arm
     if (Controller.ButtonUp.pressing())
     {
-      ArmMotor.spin(reverse, 12, volt);
+      ArmMotor.spin(reverse, 6, volt);
     }
     else if (Controller.ButtonDown.pressing())
     {
-      ArmMotor.spin(fwd, 12, volt);
+      ArmMotor.spin(fwd, 6, volt);
     }
     else
     {
