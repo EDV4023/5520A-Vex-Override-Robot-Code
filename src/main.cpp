@@ -3,6 +3,11 @@
 using namespace vex;
 competition Competition;
 
+// Preset key:
+// 0 = (Default - Ajay),
+// 1 =  (Default 2 - Ethan)
+int preset = 0;
+
 /*---------------------------------------------------------------------------*/
 /*                             VEXcode Config                                */
 /*                                                                           */
@@ -108,6 +113,7 @@ PORT3,     -PORT4,
 int current_auton_selection = 0;
 bool auto_started = false;
 
+// Not working
 float smooth_drive(int axis_pos, int deadband = 5)
 {
   if(abs(axis_pos) < deadband)
@@ -119,6 +125,8 @@ float smooth_drive(int axis_pos, int deadband = 5)
     return (static_cast<float>(axis_pos) /100) * 12;
   }
 }
+
+
 
 /**
  * Function before autonomous. It prints the current auton number on the screen
@@ -185,32 +193,32 @@ void pre_auton() {
 
 void autonomous(void) {
   auto_started = true;
-  switch(current_auton_selection){ 
-    case 0:
-      drive_test();
-      break;
-    case 1:         
-      drive_test();
-      break;
-    case 2:
-      turn_test();
-      break;
-    case 3:
-      swing_test();
-      break;
-    case 4:
-      full_test();
-      break;
-    case 5:
-      odom_test();
-      break;
-    case 6:
-      tank_odom_test();
-      break;
-    case 7:
-      holonomic_odom_test();
-      break;
- }
+//   switch(current_auton_selection){ 
+//     case 0:
+//       // drive_test();
+//       break;
+//     case 1:         
+//       drive_test();
+//       break;
+//     case 2:
+//       turn_test();
+//       break;
+//     case 3:
+//       swing_test();
+//       break;
+//     case 4:
+//       full_test();
+//       break;
+//     case 5:
+//       odom_test();
+//       break;
+//     case 6:
+//       tank_odom_test();
+//       break;
+//     case 7:
+//       holonomic_odom_test();
+//       break;
+//  }
 }
 
 /*---------------------------------------------------------------------------*/
@@ -229,43 +237,116 @@ void usercontrol(void) {
 
   // Keep motors stopping mode to a slow coast instead of a brake to prevent jolting
   LeftMotor.setStopping(coast);
-  RightMotor.setStopping(coast);  
+  RightMotor.setStopping(coast);
+  ArmMotor.setStopping(hold);  
+
+  Controller.Screen.clearScreen();
+
+
+
 
   while (1) {
     // Controls forward and backward movement using inbuilt arcade drive function.
     chassis.control_arcade();
 
-    // When up/down button is pressed raise/lower arm
-    if (Controller.ButtonUp.pressing())
+    Controller.Screen.setCursor(1,1);
+    Controller.Screen.print("Arm Pos: %.1f   ", ArmMotor.position(degrees));
+
+    Controller.Screen.setCursor(2,1);
+    Controller.Screen.print("Claw Pos: %.1f   ", ClawMotor.position(degrees));
+    
+    // Preset Assignment:
+    if (preset == 0)
     {
-      ArmMotor.spin(reverse, 6, volt);
-    }
-    else if (Controller.ButtonDown.pressing())
-    {
-      ArmMotor.spin(fwd, 6, volt);
+      // When R2/L2 button is pressed raise/lower arm
+      if (Controller.ButtonR2.pressing())
+      {
+        // Arm Position Constraints to avoid breaking the robot
+        if (ArmMotor.position(degrees) > -1600)
+        {
+          ArmMotor.spin(reverse, 6, volt);
+        }
+      }
+      else if (Controller.ButtonL2.pressing())
+      {
+        // Arm Position Constraints to avoid breaking the robot
+        if (ArmMotor.position(degrees) < 200)
+        {
+          ArmMotor.spin(fwd, 6, volt);
+        }
+      }
+      else
+      {
+        ArmMotor.stop();
+      }
+
+      // Assing L1 and R1 buttons to claw intake control
+      if (Controller.ButtonL1.pressing())
+      {
+        ClawMotor.setStopping(hold);  
+        // ClawMotor.spin(fwd, 12, volt);
+        ClawMotor.spinFor(fwd, 0.85, seconds);
+      }
+      else if (Controller.ButtonR1.pressing())
+      {
+        ClawMotor.setStopping(coast);  
+        // ClawMotor.spin(reverse, 12, volt);
+        ClawMotor.spinFor(reverse, 0.75, seconds);
+        ClawMotor.stop();
+      }
+    // right to lift left to lower for new
+    // left close right open for new
+
+    // Right close Left open for claw
+    // Up raises lift down lowers
     }
     else
     {
-      ArmMotor.stop();
-    }
+      // When Up/Down button is pressed raise/lower arm
+      if (Controller.ButtonUp.pressing())
+      {
+        // Arm Position Constraints to avoid breaking the robot
+        if (ArmMotor.position(degrees) > -1600)
+        {
+          ArmMotor.spin(reverse, 6, volt);
+        }
+      }
+      else if (Controller.ButtonDown.pressing())
+      {
+        // Arm Position Constraints to avoid breaking the robot
+        if (ArmMotor.position(degrees) < 200)
+        {
+          ArmMotor.spin(fwd, 6, volt);
+        }
+      }
+      else
+      {
+        ArmMotor.stop();
+      }
 
+      // Assing L1 and R1 buttons to claw intake control
+      if (Controller.ButtonRight.pressing())
+      {
+        ClawMotor.setStopping(hold);  
+        // ClawMotor.spin(fwd, 12, volt);
+        ClawMotor.spinFor(fwd, 0.85, seconds);
+      }
+      else if (Controller.ButtonLeft.pressing())
+      {
+        ClawMotor.setStopping(coast);  
+        // ClawMotor.spin(reverse, 12, volt);
+        ClawMotor.spinFor(reverse, 0.75, seconds);
+        ClawMotor.stop();
+      }
+    // right to lift left to lower for new
+    // left close right open for new
 
-
-    // Assing Left and Right buttons to claw intake control
-    if (Controller.ButtonLeft.pressing())
-    {
-      ClawMotor.spin(fwd, 12, volt);
-    }
-    else if (Controller.ButtonRight.pressing())
-    {
-      ClawMotor.spin(reverse, 12, volt);
-    }
-    else
-    {
-      ClawMotor.stop();
+    // Right close Left open for claw
+    // Up raises lift down lowers
     }
     
     wait(20, msec); // Sleep the task for a short amount of time to prevent wasted resources.
+    
   }
 }
 
